@@ -13,7 +13,10 @@ new=$(git rev-parse HEAD)
 [ -s "$M" ] || { echo "$new" > "$M"; echo "нет новых сообщений"; exit 0; }
 old=$(cat "$M")
 if [ "$old" = "$new" ]; then echo "нет новых сообщений"; exit 0; fi
-out=$(git diff --name-only "$old" "$new" -- 'hosts/*/exchange/*' "hosts/$H/*" \
-      | grep -vE "^hosts/$H/(JOURNAL|HANDOFF)" || true)
+# только чужие коммиты: свои записи (автор «… ($H)») новостью не считаются
+out=$(git rev-list "$old..$new" | while read -r c; do
+        case "$(git log -1 --format=%an "$c")" in *"($H)") continue;; esac
+        git diff-tree --no-commit-id --name-only -r "$c" -- 'hosts/*/exchange/*' "hosts/$H/*"
+      done | grep -vE "^hosts/$H/(JOURNAL|HANDOFF)" | sort -u || true)
 echo "$new" > "$M"
 echo "${out:-нет новых сообщений}"
