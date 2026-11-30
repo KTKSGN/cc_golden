@@ -192,7 +192,7 @@ check_system() {
   for f in CLAUDE.md systemd/claude-agent.service \
            systemd/claude-agent.service.d/{resume,workdir,wait-dns,wait-time}.conf \
            systemd/claude-code-update.{service,timer} \
-           bin/claude-agent-start bin/claude-rc bin/claude-connect-memory bin/jarvis-plan-backoff \
+           bin/claude-agent-start bin/claude-rc bin/claude-connect-memory bin/jarvis-plan-backoff bin/exchange-new \
            bin/agent-attach bin/cc-watchdog bin/jarvis-check-tick profile/claude-alias.sh \
            templates/cc-watchdog.conf systemd-user/cc-watchdog.{service,timer} \
            templates/plan-check.conf templates/plan-check.md systemd-user/jarvis-check.{service,timer} \
@@ -371,7 +371,7 @@ install_systemd() {
   done
   agent_dir "$AGENT_HOME/.local" 755
   agent_dir "$AGENT_HOME/.local/bin" 755
-  for f in claude-agent-start claude-rc claude-connect-memory jarvis-plan-backoff; do
+  for f in claude-agent-start claude-rc claude-connect-memory jarvis-plan-backoff exchange-new; do
     put_file "$INFRA_DIR/bin/$f" "$AGENT_HOME/.local/bin/$f" 755 "$AGENT_USER:$AGENT_USER" || true
   done
   # Сторож зависшей сессии: скрипт, конфиг (существующий не трогаем) и пользовательские юниты

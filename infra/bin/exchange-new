@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Новые/изменённые сообщения в обмене памяти с прошлой проверки (для плановой проверки).
+# Печатает пути hosts/*/exchange/* и файлов своей папки hosts/<host>/ (кроме своих JOURNAL/HANDOFF)
+# или «нет новых сообщений». Отметка — ~/.local/state/exchange.mark (последний просмотренный коммит).
+set -euo pipefail
+MEM=${MEMORY_DIR:-$HOME/github/memory}
+H=$(hostname -s)
+M=$HOME/.local/state/exchange.mark
+mkdir -p "$(dirname "$M")"
+cd "$MEM"
+git pull -q --rebase 2>/dev/null || git pull -q --ff-only 2>/dev/null || true
+new=$(git rev-parse HEAD)
+[ -s "$M" ] || { echo "$new" > "$M"; echo "нет новых сообщений"; exit 0; }
+old=$(cat "$M")
+if [ "$old" = "$new" ]; then echo "нет новых сообщений"; exit 0; fi
+out=$(git diff --name-only "$old" "$new" -- 'hosts/*/exchange/*' "hosts/$H/*" \
+      | grep -vE "^hosts/$H/(JOURNAL|HANDOFF)" || true)
+echo "$new" > "$M"
+echo "${out:-нет новых сообщений}"
