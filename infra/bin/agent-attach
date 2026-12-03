@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Подключиться к единственной интерактивной сессии агента на этой VM: claude, codex или gemini (jarvis — журнал службы).
 # Новых параллельных сессий не плодит: если сессия есть — подключает, нет (codex/gemini) — создаёт одну и подключает.
-# Отключиться, не завершая сессию: Ctrl-b, затем d (не exit и не Ctrl-D).
+# Отключиться, не завершая сессию: Ctrl-D (у claude переназначен на отключение) или Ctrl-b, затем d.
 # AGENT_ATTACH_DRY=1 — только показать план.
 set -euo pipefail
 name="${1:-}"
@@ -23,7 +23,7 @@ tm() { if [ -n "$sock" ]; then as_agent tmux -S "$sock" "$@"; else as_agent tmux
 if [ "${AGENT_ATTACH_DRY:-0}" = 1 ]; then
   echo "агент: $name, пользователь: $user, сокет: ${sock:-по умолчанию}"
   echo "1) есть сессия $name? tmux has-session -t $name"
-  [ "$name" = claude ] && echo "2) нет сессии → ошибка (запустить службу: sudo systemctl start claude-agent)" || echo "2) нет сессии → tmux new-session -d -s $name -c $home; права сокета 660; доступ для claude"
+  [ "$name" = claude ] && echo "2) нет сессии → sudo systemctl start claude-agent, ждать до 20 с" || echo "2) нет сессии → tmux new-session -d -s $name -c $home; права сокета 660; доступ для claude"
   echo "3) tmux attach -t $name"
   exit 0
 fi
@@ -32,7 +32,9 @@ if [ -n "${TMUX:-}" ]; then echo "Вы уже внутри tmux; отключи�
 
 if ! tm has-session -t "$name" 2>/dev/null; then
   if [ "$name" = claude ]; then
-    echo "Сессии claude нет. Запустите службу: sudo systemctl start claude-agent" >&2; exit 1
+    echo "Сессии claude нет — запускаю службу claude-agent." >&2
+    sudo systemctl start claude-agent
+    for _ in $(seq 20); do tm has-session -t claude 2>/dev/null && break; sleep 1; done
   fi
   tm new-session -d -s "$name" -c "$home"
   as_agent chmod 660 "$sock" 2>/dev/null || true

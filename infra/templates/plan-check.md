@@ -8,6 +8,7 @@
 1. `date` — время только с сервера.
 2. `git -C ~/github/memory pull --ff-only` — подтянуть память.
 3. Искать новое:
+   - `exchange-new` — изменённые файлы обмена всех машин (`hosts/*/exchange/*`) и своей папки с прошлой проверки; «нет новых сообщений» = по обмену пусто;
    - новые файлы `exchange/TASK-<host>-*` в памяти;
    - `reply-to-<host>.md` (изменён после прошлой проверки);
    - `/home/exchange/results/` — файлы новее файла состояния `~/.local/state/jarvis-plan.state`;
