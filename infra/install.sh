@@ -2,7 +2,9 @@
 # Установщик окружения Claude Code на Debian 13 / Ubuntu Server 26.04 LTS. Вопросов не задаёт. Сеть не
 # трогает: на машине она должна быть готова.
 #
-#   sudo bash bootstrap.sh [--dry-run] [--os debian|ubuntu]
+#   sudo bash bootstrap.sh [--dry-run] [--yes] [--os debian|ubuntu]
+#   --yes: на все вопросы о замене файлов отвечать «да» (diff всё равно печатается, .bak сохраняется).
+#   На вопрос можно ответить «все» — «да» на этот и все следующие.
 #
 # bootstrap.sh — один автономный файл: этот скрипт и все файлы эталона внутри
 # (собирает infra/build.sh). С GitHub ничего не скачивается, файл можно
@@ -38,6 +40,7 @@ CLAUDE_APT_LINE="deb [signed-by=$CLAUDE_KEY_FILE] https://downloads.claude.ai/cl
 PACKAGES=(sudo curl git gnupg tmux auditd qemu-guest-agent podman uidmap passt openssh-client acl)
 
 DRY=0
+ALL=0
 TARGET_OS=""
 STAMP="$(date +%Y%m%d-%H%M%S)"
 RESULTS=()
@@ -46,6 +49,7 @@ FAILS=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1 ;;
+    -y|--yes) ALL=1 ;;
     --os)
       case "${2:-}" in
         debian|ubuntu) TARGET_OS=$2; shift ;;
@@ -101,9 +105,15 @@ ask_yes() {
     note "(dry-run) здесь был бы вопрос: $1 — считаю «нет»"
     return 1
   fi
+  if [ "$ALL" -eq 1 ]; then
+    printf '%s — да (--yes или «все»)\n' "$1" >&2
+    return 0
+  fi
   local reply
-  while printf '%s [да/нет]: ' "$1" >&2 && IFS= read -r reply; do
+  while printf '%s [да/нет/все]: ' "$1" >&2 && IFS= read -r reply; do
+    reply="${reply//[[:space:]]/}"
     case "${reply,,}" in
+      все|всё|a|all) ALL=1; return 0 ;;
       да|д|yes|y) return 0 ;;
       нет|н|no|n) return 1 ;;
     esac
