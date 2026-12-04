@@ -24,7 +24,7 @@ set -euo pipefail
 # CC_GOLDEN_REPO=ЛОГИН/РЕПО bash ~/deploy.sh
 REPO=${CC_GOLDEN_REPO:-KTKSGN/cc_golden}
 URL=https://raw.githubusercontent.com/$REPO/main/bootstrap.sh
-SHA=9e8b277ce33a4c76889bf745b1375ae38c064e3e463becb1a9d636fae06af8eb
+SHA=8b58c111f6b6bd77f6a7c06f96ed36a23f02c4d4d031c6116a78cba5f3295892
 
 if [ "$(id -un)" = claude ]; then
   echo "Не запускайте под пользователем claude: это пользователь агента."; exit 1
@@ -66,6 +66,7 @@ bash ~/deploy.sh </dev/tty
 
 ```
 sudo bash bootstrap.sh --dry-run   # план без изменений
+sudo bash bootstrap.sh --yes       # заменить все отличающиеся файлы без вопросов (diff и .bak остаются)
 sudo bash bootstrap.sh
 ```
 
