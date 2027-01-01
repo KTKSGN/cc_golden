@@ -24,7 +24,7 @@ set -euo pipefail
 # CC_GOLDEN_REPO=ЛОГИН/РЕПО bash ~/deploy.sh
 REPO=${CC_GOLDEN_REPO:-KTKSGN/cc_golden}
 URL=https://raw.githubusercontent.com/$REPO/main/bootstrap.sh
-SHA=8b58c111f6b6bd77f6a7c06f96ed36a23f02c4d4d031c6116a78cba5f3295892
+SHA=2745287bbafe825abf2c40247500d51501cedddb0f615cfcb1fb5ca4487c9d2f
 
 if [ "$(id -un)" = claude ]; then
   echo "Не запускайте под пользователем claude: это пользователь агента."; exit 1
